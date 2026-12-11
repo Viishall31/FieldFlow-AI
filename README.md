@@ -4,6 +4,10 @@
 
 Independent AI-assisted portfolio prototype inspired by a public field-operations use case; not affiliated with Anaxee. No real client data or external messaging.
 
+![FieldFlow AI dashboard — controlled synthetic demo](screenshots/01-dashboard.png)
+
+[![Tests and screenshots](https://github.com/Viishall31/FieldFlow-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/Viishall31/FieldFlow-AI/actions/workflows/tests.yml)
+
 ## Features
 - Ollama local LLM with structured JSON planning
 - Autonomous polling worker, SQLite inbox and task persistence
@@ -57,6 +61,15 @@ python dashboard.py --db demo.db --fixture
 The fixture uses four synthetic requests and predetermined planner outputs. It exercises real persistence, validation and reminders, but does not evaluate LLM quality or process new messages automatically.
 
 ## Screenshots
+
+### Audit trail and reminder queue
+
+![Audit trail captured from actual dashboard](screenshots/02-audit-trail.png)
+
+### Task completion
+
+![Dashboard after completing a task](screenshots/03-task-completed.png)
+
 
 The screenshot workflow captures the actual browser dashboard, audit queue and completed-task screen using synthetic controlled data. See [Actions](../../actions) for the generation run and screenshots artifact. To reproduce locally:
 

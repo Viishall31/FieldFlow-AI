@@ -1,0 +1,49 @@
+name: Browser demo smoke test
+on:
+  push:
+    paths:
+      - 'docs/**'
+      - '.github/workflows/browser-demo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Test browser workflow in sample mode
+        run: |
+          python -m http.server 8080 --bind 127.0.0.1 --directory docs &
+          python - <<'PY'
+          import time
+          from playwright.sync_api import sync_playwright
+          time.sleep(2)
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              errors = []
+              page.on('pageerror', lambda err: errors.append(str(err)))
+              page.goto('http://127.0.0.1:8080')
+              page.locator('#example').click()
+              page.locator('#submit').click()
+              assert page.locator('#nOpen').inner_text() == '1'
+              page.locator('#example').click()
+              page.locator('#submit').click()
+              assert page.locator('#nInbox').inner_text() == '1'
+              page.locator('#ambiguous').click()
+              page.locator('#submit').click()
+              assert page.locator('#nReview').inner_text() == '1'
+              page.get_by_role('button', name='Complete', exact=True).click()
+              assert page.locator('#nDone').inner_text() == '1'
+              page.reload()
+              assert page.locator('#nDone').inner_text() == '1'
+              assert not errors, errors
+              browser.close()
+          print('Sample creation, deduplication, review, completion and persistence passed.')
+          PY

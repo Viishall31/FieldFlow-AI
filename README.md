@@ -8,6 +8,12 @@ Independent AI-assisted portfolio prototype inspired by a public field-operation
 
 [![Tests and screenshots](https://github.com/Viishall31/FieldFlow-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/Viishall31/FieldFlow-AI/actions/workflows/tests.yml)
 
+## Browser demo deployment
+
+A browser-only edition is available in [`docs/index.html`](docs/index.html). Enable GitHub Pages in **Settings → Pages → Deploy from a branch → main → /docs → Save**. The expected project URL is `https://viishall31.github.io/FieldFlow-AI/` after Pages successfully publishes.
+
+Sample mode is rule-based and works without an AI model. Browser AI mode loads Qwen2.5 0.5B through WebLLM on supported WebGPU devices. Tasks, audit records, and reminder checks run in the visitor's browser, not on a cloud Python server. Live model quality and device compatibility are not yet verified. No API key is required.
+
 ## Features
 - Ollama local LLM with structured JSON planning
 - Autonomous polling worker, SQLite inbox and task persistence

@@ -1,0 +1,60 @@
+name: Live website verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/live-site.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check public HTTPS endpoint
+        run: |
+          curl --fail --location --retry 2 --retry-delay 3 --max-time 15 https://viishall31.github.io/FieldFlow-AI/ -o /tmp/fieldflow-live.html
+          grep -F 'FieldFlow AI | Interactive workspace' /tmp/fieldflow-live.html
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Exercise deployed site in fresh browser
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(viewport={"width": 390, "height": 844})
+              errors = []
+              page.on("pageerror", lambda e: errors.append(str(e)))
+              response = page.goto("https://viishall31.github.io/FieldFlow-AI/", wait_until="domcontentloaded")
+              assert response and response.ok, "Public site unavailable"
+              expect(page.locator("#modeNote")).to_contain_text("not an LLM")
+              page.locator("#example").click()
+              page.locator("#submit").click()
+              expect(page.locator("#nOpen")).to_have_text("1")
+              expect(page.locator("#events")).to_contain_text("Deadline reminder queued")
+              print("PASS: task creation and reminder queue")
+              page.locator("#example").click()
+              page.locator("#submit").click()
+              expect(page.locator("#nInbox")).to_have_text("1")
+              print("PASS: duplicate prevention")
+              page.locator("#ambiguous").click()
+              page.locator("#submit").click()
+              expect(page.locator("#nReview")).to_have_text("1")
+              print("PASS: ambiguous request routed to review")
+              page.get_by_role("button", name="Complete", exact=True).click()
+              expect(page.locator("#nDone")).to_have_text("1")
+              page.reload()
+              expect(page.locator("#nDone")).to_have_text("1")
+              print("PASS: completion and browser persistence")
+              assert not errors, errors
+              page.screenshot(path="live-mobile.png", full_page=True)
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-mobile-screenshot
+          path: live-mobile.png
